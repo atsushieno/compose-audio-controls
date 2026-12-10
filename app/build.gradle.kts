@@ -1,24 +1,21 @@
-@file:OptIn(ExperimentalKotlinGradlePluginApi::class)
-
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
-import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
+// Shared demo app code for all platforms. The Android application itself lives in :androidApp,
+// as AGP 9 does not support com.android.application in a Kotlin Multiplatform module.
 plugins {
-    alias(libs.plugins.androidApplication)
+    alias(libs.plugins.androidKotlinMultiplatformLibrary)
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.jetbrainsComposePlugin)
 }
-dependencies {
-    implementation(libs.monitor)
-}
 
-dependencies.platform(libs.compose.bom)
+// ktmidi-jvm-desktop is built for Java 22, so the desktop app needs a Java 22+ runtime.
+val desktopJdkVersion = 25
 
 kotlin {
-    jvmToolchain(22)
+    jvmToolchain(desktopJdkVersion)
 
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
@@ -31,8 +28,16 @@ kotlin {
         binaries.executable()
     }
 
-    androidTarget("android") {
+    android {
+        namespace = "org.androidaudioplugin.composeaudiocontrols.demoapp.shared"
+        compileSdk {
+            version = release(libs.versions.android.compileSdk.get().toInt()) {
+                minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+            }
+        }
+        minSdk = libs.versions.android.minSdk.get().toInt()
         compilerOptions.jvmTarget.set(JvmTarget.JVM_11)
+        androidResources { enable = true }
     }
 
     jvm("desktop")
@@ -48,69 +53,34 @@ kotlin {
     }
 
     sourceSets {
-        val desktopMain by getting
-
         androidMain.dependencies {
             implementation(libs.core.ktx)
-            implementation(libs.activity.compose)
         }
         commonMain.dependencies {
-            implementation(project(":compose-audio-controls"))
-            implementation(project(":compose-audio-controls-midi"))
+            api(project(":compose-audio-controls"))
+            api(project(":compose-audio-controls-midi"))
 
-            implementation(libs.ktmidi)
-            implementation(compose.components.resources)
-            implementation(compose.components.uiToolingPreview)
+            api(libs.ktmidi)
+            implementation(libs.components.resources)
+            implementation(libs.ui.tooling.preview)
         }
-        desktopMain.dependencies {
-            implementation(compose.desktop.currentOs)
+        getByName("desktopMain").dependencies {
+            implementation(libs.ui)
+            implementation(libs.foundation)
             implementation(libs.ktmidi.jvm.desktop)
         }
-
-        val iosMain by creating { dependsOn(commonMain.get()) }
-        val iosArm64Main by getting { dependsOn(iosMain) }
-        val iosSimulatorArm64Main by getting { dependsOn(iosMain)
-        }
-    }
-}
-
-android {
-    namespace = "org.androidaudioplugin.composeaudiocontrols.demoapp"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
-
-    sourceSets["main"].manifest.srcFile("src/androidMain/AndroidManifest.xml")
-    sourceSets["main"].res.srcDirs("src/androidMain/res")
-    sourceSets["main"].resources.srcDirs("src/commonMain/resources")
-
-    defaultConfig {
-        applicationId = "org.androidaudioplugin.composeaudiocontrols.demoapp"
-        targetSdk = libs.versions.android.targetSdk.get().toInt()
-        minSdk = libs.versions.android.minSdk.get().toInt()
-        versionCode = 1
-        versionName = "1.0"
-    }
-    packaging {
-        resources {
-            excludes += "/META-INF/{AL2.0,LGPL2.1}"
-        }
-    }
-    buildTypes {
-        getByName("release") {
-            isMinifyEnabled = false
-        }
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
-    }
-    dependencies {
-        debugImplementation(libs.compose.ui.tooling)
     }
 }
 
 compose.desktop {
     application {
         mainClass = "MainKt"
+        // Run and package with the toolchain JDK, not with whatever JVM runs Gradle.
+        javaHome = javaToolchains.launcherFor {
+            languageVersion = JavaLanguageVersion.of(desktopJdkVersion)
+        }.get().metadata.installationPath.asFile.absolutePath
+        // ktmidi's libremidi backend uses FFM (java.lang.foreign) restricted methods.
+        jvmArgs += "--enable-native-access=ALL-UNNAMED"
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)

@@ -1,7 +1,7 @@
 public final class org/androidaudioplugin/composeaudiocontrols/midi/ComposableSingletons$MidiDeviceConfiguratorKt {
 	public static final field INSTANCE Lorg/androidaudioplugin/composeaudiocontrols/midi/ComposableSingletons$MidiDeviceConfiguratorKt;
 	public fun <init> ()V
-	public final fun getLambda$2015677764$compose_audio_controls_midi ()Lkotlin/jvm/functions/Function2;
+	public final fun getLambda$2015677764$org_androidaudioplugin_compose_audio_controls_midi ()Lkotlin/jvm/functions/Function2;
 }
 
 public final class org/androidaudioplugin/composeaudiocontrols/midi/ControlSettings {

@@ -229,7 +229,7 @@ fun KnobStyleSelector(currentResId: DrawableResource, onSelectionChange: (id: Dr
             imageOptions[currentResId] ?: "WTF!?",
             {},
             readOnly = true,
-            modifier = Modifier.menuAnchor()
+            modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
         )
         ExposedDropdownMenu(
             expanded = imageOptionsExpanded,

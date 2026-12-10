@@ -4,7 +4,7 @@ plugins {
     alias(libs.plugins.kotlinMultiplatform) apply false
     alias(libs.plugins.dokkaPlugin) apply false
     alias(libs.plugins.binaryCompatibilityValidatorPlugin) apply false
-    alias(libs.plugins.androidLibrary) apply false
+    alias(libs.plugins.androidKotlinMultiplatformLibrary) apply false
     alias(libs.plugins.compose.compiler) apply false
     alias(libs.plugins.jetbrainsComposePlugin)
 }

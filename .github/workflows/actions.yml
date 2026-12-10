@@ -42,4 +42,4 @@ jobs:
           compose-audio-controls/build/outputs/aar/*.aar
           compose-audio-controls-midi/build/libs/*.jar
           compose-audio-controls-midi/build/outputs/aar/*.aar
-          app/build/outputs/apk/debug/*.apk
+          androidApp/build/outputs/apk/debug/*.apk

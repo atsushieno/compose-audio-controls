@@ -1,27 +1,27 @@
 [versions]
-compose-audio-controls = "0.7.3" # ourselves
-agp = "8.13.2"
+compose-audio-controls = "0.7.4" # ourselves
+agp = "9.4.1"
 android-compileSdk = "37"
-android-minSdk = "23"
-android-targetSdk = "36"
-foundation = "1.10.3"
-kotlin = "2.3.21"
-core-ktx = "1.18.0"
+android-compileSdkMinor = "1"
+android-minSdk = "24"
+android-targetSdk = "37"
+foundation = "1.13.0"
+kotlin = "2.5.0"
+core-ktx = "1.19.1"
 junit = "4.13.2"
-kotlinx-coroutines-core = "1.10.2"
+kotlinx-coroutines-core = "1.11.0"
 activity-compose = "1.13.0"
-compose-bom = "2026.05.00"
-dokka = "2.2.0"
+dokka = "2.3.0"
 ktmidi_version = "0.12.0"
-compose-plugin = "1.10.3"
-kotlinx-datetime = "0.7.1"
-binary-compatibility-validator = "0.18.1"
-material3 = "1.9.0"
+compose-plugin = "1.13.0"
+kotlinx-datetime = "0.8.0"
+binary-compatibility-validator = "0.18.2"
+material3 = "1.13.0"
 materialSymbolsOutlinedFilledCmp = "2.2.1"
 monitor = "1.8.0"
-runtime = "1.10.3"
-ui = "1.10.3"
-vanniktech-maven-publish = "0.36.0"
+runtime = "1.13.0"
+ui = "1.13.0"
+vanniktech-maven-publish = "0.37.0"
 
 [libraries]
 core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "core-ktx" }
@@ -30,7 +30,6 @@ junit = { group = "junit", name = "junit", version.ref = "junit" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines-core" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines-core" }
 activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activity-compose" }
-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "compose-bom" }
 compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 ktmidi = { group = "dev.atsushieno", name = "ktmidi", version.ref = "ktmidi_version" }
 ktmidi-jvm-desktop = { group = "dev.atsushieno", name = "ktmidi-jvm-desktop", version.ref = "ktmidi_version" }
@@ -40,10 +39,12 @@ material3 = { module = "org.jetbrains.compose.material3:material3", version.ref 
 monitor = { group = "androidx.test", name = "monitor", version.ref = "monitor" }
 runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "runtime" }
 ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "ui" }
+ui-tooling-preview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "ui" }
+components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose-plugin" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
-androidLibrary = { id = "com.android.library", version.ref = "agp" }
+androidKotlinMultiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 dokkaPlugin = { id = "org.jetbrains.dokka", version.ref = "dokka" }
