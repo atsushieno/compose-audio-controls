@@ -254,10 +254,12 @@ fun DiatonicKeyboard(noteOnStates: List<Long> = List(128) { 0L },
                     PointerEventType.Exit -> {
                         currentEvent.changes.forEach {
                             //println("Move: change ${it.id} ${it.type} ${it.position}")
+                            if (!it.pressed)
+                                return@forEach
                             if (moveAction == DiatonicKeyboardMoveAction.NoteChange) {
-                                val existing = pointerIdToNote[it.id] ?: return@forEach
+                                val existing = pointerIdToNote[it.id]
                                 val note = getNoteFromPosition(noteRectMap.toMap(), it.type, it.position)
-                                if (note != pointerIdToNote[it.id]) {
+                                if (note != existing) {
                                     pointerIdToInitialOffset.remove(it.id)
                                     pointerIdToNote.remove(it.id)
                                     if (existing != null)
@@ -267,8 +269,10 @@ fun DiatonicKeyboard(noteOnStates: List<Long> = List(128) { 0L },
                                         onNoteOn(note, 127)
                                     }
                                 }
+                                it.consume()
                             } else {
                                 val note = pointerIdToNote[it.id] ?: return@forEach
+                                it.consume()
                                 val deltaMaxDp = expressionDragSensitivity.toFloat() // calculate only once
                                 val deltaX = (it.position.x - (pointerIdToInitialOffset[it.id]?.x ?: 0f)).toDp().value
                                 val dataX = min(deltaMaxDp, max(-deltaMaxDp, deltaX)) / deltaMaxDp
@@ -313,11 +317,11 @@ fun DiatonicKeyboard(noteOnStates: List<Long> = List(128) { 0L },
                 val x = i * wkWidth.toPx()
                 val note = (octaveZeroBased + i / 7) * 12 + whiteKeyToNotes[i % 7]
                 if (note in 0..127) {
-                    val rect = Rect(Offset(x = x, y = 0f), Size(wkWidth.toPx() - 1f, size.height))
+                    val rect = Rect(Offset(x = x, y = 0f), Size(wkWidth.toPx(), size.height))
                     noteRectMap[note] = rect
                     drawRoundRect(color = if (noteOnStates[note] != 0L) whiteNoteOnColor else whiteKeyColor,
                         topLeft = rect.topLeft,
-                        size = rect.size,
+                        size = Size(rect.width - 1f, rect.height),
                         cornerRadius = CornerRadius(3.dp.toPx(), 3.dp.toPx())
                     )
                 }
